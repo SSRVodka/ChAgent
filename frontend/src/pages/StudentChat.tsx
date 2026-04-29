@@ -627,6 +627,9 @@ export default function StudentChat() {
               <button style={styles.historyBtn} onClick={() => window.location.href = '/learn/cases'} title="查看案例">
                 📚 案例
               </button>
+              <button style={styles.historyBtn} onClick={() => window.location.href = '/student/hub'} title="进入 Teach Hub 社区">
+                🧩 Teach Hub
+              </button>
               <button style={styles.newSessionBtn} onClick={handleNewSession} disabled={loading} title="清空当前对话，开启新会话">
                 + 新对话
               </button>
@@ -855,7 +858,7 @@ const styles: Record<string, React.CSSProperties> = {
   chatWrapperDragging: { outline: '3px dashed #1677ff', outlineOffset: -3 },
   dropOverlay: { position: 'absolute', inset: 0, background: 'rgba(22,119,255,0.08)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' },
   dropOverlayBox: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, background: '#fff', borderRadius: 16, padding: '32px 48px', boxShadow: '0 4px 24px rgba(22,119,255,0.2)', border: '2px dashed #1677ff' },
-  header: { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 24px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)', transition: 'background 0.2s' },
+  header: { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 24px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)', transition: 'background 0.2s', flexWrap: 'wrap' },
   headerName: { fontWeight: 600, fontSize: 16, marginRight: 4 },
   challengeBadge: { background: '#fff7e6', color: '#d46b08', border: '1px solid #ffd591', borderRadius: 12, padding: '2px 12px', fontSize: 13, fontWeight: 600 },
   newSessionBtn: { background: 'none', border: '1px solid #d9d9d9', borderRadius: 6, padding: '4px 12px', cursor: 'pointer', fontSize: 13, color: '#555', fontWeight: 500 },

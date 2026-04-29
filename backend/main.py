@@ -23,6 +23,7 @@ import routers.profiles as profiles_router
 import routers.teacher_chat as teacher_chat_router
 import routers.textbooks as textbooks_router
 import routers.cases as cases_router
+import routers.teach_hub as teach_hub_router
 
 app = FastAPI(title="ChAgent", description="OS Course Teaching Bot Backend", version="0.1.0")
 
@@ -63,6 +64,7 @@ async def on_startup():
 
     from services.retrieval import init_retrieval
     init_retrieval()
+    await teach_hub_router.start_mcp_session_manager()
 
     # Nightly profile update at 23:30 Asia/Shanghai
     scheduler.add_job(
@@ -78,6 +80,7 @@ async def on_startup():
 @app.on_event("shutdown")
 async def on_shutdown():
     scheduler.shutdown()
+    await teach_hub_router.stop_mcp_session_manager()
 
 
 app.include_router(feishu_router.router)
@@ -92,6 +95,8 @@ app.include_router(profiles_router.router)
 app.include_router(teacher_chat_router.router)
 app.include_router(textbooks_router.router)
 app.include_router(cases_router.router)
+app.include_router(teach_hub_router.router)
+app.mount("/api/teach-hub/mcp", teach_hub_router.mcp_app)
 
 
 @app.get("/health")

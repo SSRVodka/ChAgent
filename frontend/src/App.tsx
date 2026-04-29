@@ -8,6 +8,7 @@ import ModelSettingsPage from './pages/ModelSettings'
 import TeacherChat from './pages/TeacherChat'
 import Textbooks from './pages/Textbooks'
 import Cases from './pages/Cases'
+import TeachHub from './pages/TeachHub'
 import { CaseList, CasePlayer } from './pages/StudentCases'
 import Layout from './components/Layout'
 import StudentChat from './pages/StudentChat'
@@ -17,12 +18,26 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
   return token ? <>{children}</> : <Navigate to="/login" replace />
 }
 
+function StudentRoute({ children }: { children: React.ReactNode }) {
+  const token = localStorage.getItem('student_token')
+  return token ? <>{children}</> : <Navigate to="/student" replace />
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/chat" element={<StudentChat />} />
+        <Route path="/student" element={<StudentChat />} />
+        <Route
+          path="/student/hub"
+          element={
+            <StudentRoute>
+              <TeachHub audience="student" />
+            </StudentRoute>
+          }
+        />
         <Route path="/learn/cases" element={<CaseList />} />
         <Route path="/learn/cases/:slug" element={<CasePlayer />} />
         <Route
@@ -42,6 +57,7 @@ export default function App() {
           <Route path="teacher-chat" element={<TeacherChat />} />
           <Route path="textbooks" element={<Textbooks />} />
           <Route path="cases" element={<Cases />} />
+          <Route path="hub" element={<TeachHub audience="teacher" />} />
         </Route>
       </Routes>
     </BrowserRouter>

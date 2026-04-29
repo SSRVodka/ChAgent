@@ -36,7 +36,8 @@ else
   ifconfig | awk '/inet / && $2 != "127.0.0.1" { print $2 }'
 fi
 echo ""
-echo "学生访问地址：http://<上面的IP>:8000"
+echo "学生访问地址：http://<上面的IP>:8000/chat"
+echo "教师访问地址：http://<上面的IP>:8000/login"
 echo ""
 
 source venv/bin/activate 2>/dev/null || true

@@ -10,6 +10,7 @@ import {
   RobotOutlined,
   BookOutlined,
   ExperimentOutlined,
+  AppstoreAddOutlined,
 } from '@ant-design/icons'
 
 const { Header, Sider, Content } = AntLayout
@@ -22,6 +23,7 @@ const menuItems = [
   { key: '/teacher-chat', icon: <RobotOutlined />, label: '教师助手' },
   { key: '/textbooks', icon: <BookOutlined />, label: '教材管理' },
   { key: '/cases', icon: <ExperimentOutlined />, label: '案例' },
+  { key: '/hub', icon: <AppstoreAddOutlined />, label: 'Teach Hub' },
   { key: '/model-settings', icon: <SettingOutlined />, label: '模型设置' },
 ]
 

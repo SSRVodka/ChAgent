@@ -13,6 +13,7 @@
 ### 教师端（Dashboard）
 - **学生管理**：查看所有学生列表、对话记录、知识画像
 - **Skills 管理**：配置知识点提示、教学策略、全局指令等，动态注入系统提示词
+- **Teach Hub**：公开托管可复用 Skill 包，支持上传、搜索、评分、下载和 MCP 工具访问
 - **用量控制**：为每位学生设置每日 Token 上限
 - **数据统计**：总学生数、今日活跃数、消息量、热门讨论话题
 - **LLM 切换**：在设置页面切换 Anthropic / OpenRouter，无需重启服务
@@ -119,8 +120,15 @@ npm run dev
 
 ### 4. 登录
 
-- **教师端**：访问 `http://localhost:5173`，使用账号 `admin` / `changeme123` 登录
-- **学生端**：访问 `http://localhost:5173/student`，输入姓名直接进入（首次自动注册）
+- **教师端**：访问 `http://localhost:5173/login`（或根路径），使用账号 `admin` / `changeme123` 登录
+- **学生端**：访问 `http://localhost:5173/chat`（`/student` 路由到同样的位置）
+
+可通过脚本预创建学生账号：
+
+```bash
+source ./venv/bin/activate
+python tools/create_student.py "张三" --password "student123"
+```
 
 ## 飞书接入
 
@@ -162,6 +170,49 @@ description: 页表、TLB、缺页中断
 | `challenge` | 挑战模式时注入 |
 
 Skills 可在教师 Dashboard 的「Skills」页面可视化管理。
+
+## Teach Hub
+
+Teach Hub 是独立于运行时 Skills 注入系统的公开 Skill 包目录。上传到 Hub 的内容不会自动写入
+`backend/skills/`，因此不会直接改变生产教学对话。
+
+- Web 页面：
+  - 教师后台通过「Teach Hub」菜单进入 `/hub`
+  - 学生登录后可在学生聊天页进入 Teach Hub 社区页
+- 支持上传方式：JSON Skill 包、元数据 + `SKILL.md` 文件、元数据 + 内联 Markdown
+- 支持目录能力：搜索、标签筛选、评分、线性评论、下载次数统计、JSON 包下载、`SKILL.md` 下载
+- MCP Streamable HTTP 入口：`/api/teach-hub/mcp/`
+- MCP tools：`search_skills`、`get_skill_package`、`download_skill_markdown`、`upload_skill_package`
+
+### Teach Hub 社区交互
+
+- 浏览、详情和下载保持公开可读；
+- 评分和评论要求登录身份；
+- 登录上传会记录发布者身份，只有发布者本人可以编辑该 Skill；
+- 同一登录用户对同一个 Skill 只保留一条评分，再次评分会覆盖之前的分值；
+- 历史匿名/未绑定发布者身份的 Skill 仍可浏览和下载，但默认不开放编辑；
+
+JSON 上传格式示例：
+
+```json
+{
+  "name": "Virtual Memory Walkthrough",
+  "summary": "引导学生理解虚拟地址到物理地址的转换过程",
+  "author": "OS Course Team",
+  "uploader_name": "teacher",
+  "tags": ["os", "memory"],
+  "version": "1.0.0",
+  "skill_md": "---\nname: Virtual Memory Walkthrough\n---\n\n请引导学生逐步解释地址翻译..."
+}
+```
+
+使用 MCP Inspector 可连接（streamable HTTP）：
+
+```bash
+npx -y @modelcontextprotocol/inspector
+```
+
+在 Inspector 中填入 `http://localhost:8000/api/teach-hub/mcp/`。
 
 ## 学生画像
 

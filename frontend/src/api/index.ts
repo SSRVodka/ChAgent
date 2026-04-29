@@ -2,9 +2,21 @@ import api from './client'
 import axios from 'axios'
 
 const studentApi = axios.create({ baseURL: '/api' })
+const publicApi = axios.create({ baseURL: '/api' })
 
 studentApi.interceptors.request.use((config) => {
   const token = localStorage.getItem('student_token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+publicApi.interceptors.request.use((config) => {
+  if (config.headers.Authorization) return config
+  const path = window.location.pathname
+  const preferStudent = path === '/chat' || path.startsWith('/student')
+  const token =
+    (preferStudent ? localStorage.getItem('student_token') : localStorage.getItem('token')) ||
+    (preferStudent ? localStorage.getItem('token') : localStorage.getItem('student_token'))
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
@@ -271,3 +283,89 @@ export interface Case {
 }
 export const getCases = () => axios.get<Case[]>('/api/cases')
 
+// Teach Hub
+export interface TeachHubSkill {
+  slug: string
+  name: string
+  summary: string
+  author: string
+  uploader_name: string
+  tags: string[]
+  latest_version: string
+  downloads: number
+  average_rating: number
+  rating_count: number
+  created_at: string | null
+  updated_at: string | null
+  viewer_rating?: number | null
+  can_edit?: boolean
+}
+
+export interface TeachHubComment {
+  author_name: string
+  content: string
+  created_at: string | null
+}
+
+export interface TeachHubSkillDetail extends TeachHubSkill {
+  skill_md: string
+  comments: TeachHubComment[]
+}
+
+export const getTeachHubSkills = (params?: { query?: string; tag?: string }) =>
+  publicApi.get<TeachHubSkill[]>('/teach-hub/skills', { params })
+
+export const getTeachHubSkill = (slug: string) =>
+  publicApi.get<TeachHubSkillDetail>(`/teach-hub/skills/${slug}`)
+
+export const createTeachHubSkill = (data: {
+  name: string
+  summary?: string
+  author?: string
+  uploader_name?: string
+  tags?: string[]
+  version?: string
+  skill_md: string
+}) => publicApi.post<TeachHubSkillDetail>('/teach-hub/skills', data)
+
+export const updateTeachHubSkill = (slug: string, data: {
+  name: string
+  summary?: string
+  author?: string
+  uploader_name?: string
+  tags?: string[]
+  version?: string
+  skill_md: string
+}) => publicApi.put<TeachHubSkillDetail>(`/teach-hub/skills/${slug}`, data)
+
+export const uploadTeachHubJson = (file: File) => {
+  const form = new FormData()
+  form.append('file', file)
+  return publicApi.post<TeachHubSkillDetail>('/teach-hub/skills/upload/json', form)
+}
+
+export const uploadTeachHubMarkdown = (data: {
+  name: string
+  summary?: string
+  author?: string
+  uploader_name?: string
+  tags?: string
+  version?: string
+  file: File
+}) => {
+  const form = new FormData()
+  form.append('name', data.name)
+  form.append('summary', data.summary || '')
+  form.append('author', data.author || '')
+  form.append('uploader_name', data.uploader_name || '')
+  form.append('tags', data.tags || '')
+  form.append('version', data.version || '1.0.0')
+  form.append('file', data.file)
+  return publicApi.post<TeachHubSkillDetail>('/teach-hub/skills/upload/markdown', form)
+}
+
+export const rateTeachHubSkill = (slug: string, data: { score: number }) =>
+  publicApi.post<TeachHubSkill>(`/teach-hub/skills/${slug}/ratings`, data)
+
+export const commentTeachHubSkill = (slug: string, data: { content: string }) =>
+  publicApi.post<TeachHubComment>(`/teach-hub/skills/${slug}/comments`, data)
